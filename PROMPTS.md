@@ -102,3 +102,32 @@ React + Tailwind + Lucide + charts. ... let us discuss this according to our pro
 changes until we decide.
 ```
 - **Result / what I changed:** Discussed first. With ~20 min left, a full React rewrite with 8 screens would risk a broken demo. **Decision (option A):** keep the working app and apply the design direction: new colour tokens (forest green / ivory / charcoal / gold), Playfair Display + Inter fonts, softer cards and shadows, hover micro-interactions, a pulsing "late" table, plus a new **AI insight cards** row (late guest auto-release time, high no-show risk with reasons and action, table ready for waitlist). The full React redesign goes into "Next steps".
+
+---
+
+## Prompt 7
+- **Time:** 17:12–17:30
+- **Tool:** Claude Code (Opus)
+- **Phase:** Polish
+- **Prompts:**
+```
+why tables are so far? / there are very few tables now / add more tables / ui not proper /
+say it outdoor / Animate guests arriving, getting seated, dining and leaving... can we do this? /
+remove rules / cleaning is done for how much time?
+```
+- **Result / what I changed:** Floor plan now scales evenly (sizes in %), 18 tables / 66 seats (added bar + outdoor zones without wiping data), cache-busting so browsers load new files, "Patio" renamed "Outdoor", guest journey animations (arrive, dining glow, leave, cleaning shimmer) and a "▶ Simulate a guest journey" button that runs through the real API.
+
+---
+
+## Prompt 8
+- **Time:** 17:31
+- **Tool:** Claude Code (Opus)
+- **Phase:** Polish (guest UI)
+- **Prompt:** (shortened)
+```
+Redesign the existing SmartSeat customer booking page into a premium, modern restaurant reservation
+experience: two-column layout, labeled fields, guest stepper, date picker, time slots, seating
+preferences, recommended seating options, floating AI Concierge, responsive. Use existing APIs,
+no fake booking data, don't break routes, test the complete booking flow.
+```
+- **Result / what I changed:** New two-column guest page with live "tables free now" badge, stepper, calendar + quick-day chips, preference cards, "Recommended for you" table card with reasons, confirmation card, floating AI Concierge. Full flow tested on a throwaway server (slot check → book → host sees it → concierge booking → bad phone rejected → all routes 200). Then, on my request, replaced the time-slot chips with a single time field.
