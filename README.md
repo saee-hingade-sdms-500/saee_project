@@ -102,3 +102,5 @@ See [PROMPTS.md](PROMPTS.md) for the full prompt log.
 4. Seating timeline (Gantt view) and reports (peak hours, utilisation, no-show trends).
 5. Full React + Tailwind redesign, multi-branch support, PostgreSQL, WebSockets.
 6. Claude-powered concierge when an API key is available.
+7. **Overstays:** seated guests are never auto-finished (to avoid double-seating). Add [Check out] / [+15 min] buttons on the "staying longer" insight, a "Still dining?" prompt for waiters, auto-close after 2 h overdue or at closing, and train the duration model on real stay times.
+8. **Known small issues from testing:** the availability API answers for past times (the UI blocks them); the same phone can book the same slot twice; a last seating at 10:45 PM may run past closing.

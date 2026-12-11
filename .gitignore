@@ -2,3 +2,7 @@
 __pycache__/
 *.db
 .pytest_cache/
+restaurant.db-shm
+restaurant.db-wal
+*.db-shm
+*.db-wal
