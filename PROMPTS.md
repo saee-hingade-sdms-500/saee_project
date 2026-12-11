@@ -131,3 +131,21 @@ preferences, recommended seating options, floating AI Concierge, responsive. Use
 no fake booking data, don't break routes, test the complete booking flow.
 ```
 - **Result / what I changed:** New two-column guest page with live "tables free now" badge, stepper, calendar + quick-day chips, preference cards, "Recommended for you" table card with reasons, confirmation card, floating AI Concierge. Full flow tested on a throwaway server (slot check → book → host sees it → concierge booking → bad phone rejected → all routes 200). Then, on my request, replaced the time-slot chips with a single time field.
+
+---
+
+## Prompt 9
+- **Time:** 17:41–17:56
+- **Tool:** Claude Code (Opus)
+- **Phase:** Testing + Debugging + Polish
+- **Prompts:**
+```
+make it neat (host form) / start with testing and tell me what is off and discuss with me /
+do must fix thing / what can we do here (seated guests never finish automatically)? / build (+15 min)
+```
+- **Result / what I changed:**
+  - Host forms got labelled fields and a tidy date/time row.
+  - **Senior-tester pass:** a race test (10 parallel bookings for the last 8-seat slot → exactly 2 succeeded, no double booking) and edge cases. Found **18 crashes** in the demo log: parallel requests shared one SQLite connection and read each other's results. **Fixed** with one connection per thread (WAL mode). 150 parallel requests → 150 OK, 0 crashes. Regression test added.
+  - Small issues (past-time availability in the API, duplicate bookings from the same phone, last seating past closing) were documented in the README instead of being rushed.
+  - Overstays: discussed options, then built **[Check out] / [+15 min]** buttons on the "staying longer" insight card, with a new `/extend` endpoint and test. 53/53 tests pass.
+  - Mistake caught: SQLite temp files (`-wal`, `-shm`) were committed once; removed and added to `.gitignore`.

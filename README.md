@@ -40,7 +40,7 @@ Full analysis: [docs/DESIGN.md](docs/DESIGN.md)
 | Frontend | Plain HTML/CSS/JS | No build step, served by the backend |
 | Backend | Python 3.12 + FastAPI | Fast to build, auto API docs at `/docs` |
 | Storage | SQLite | Built into Python, one file, no setup |
-| Testing | pytest + FastAPI TestClient | 51 tests, separate throwaway database |
+| Testing | pytest + FastAPI TestClient | 53 tests, separate throwaway database |
 | AI tools | Claude (Opus), Cursor | Analysis, design, code, testing |
 
 ## 6. How to Run
@@ -52,7 +52,7 @@ python3 -m venv .venv
 - Host floor view: http://localhost:8000
 - Guest booking page + AI Concierge: http://localhost:8000/book
 - API docs (try every endpoint): http://localhost:8000/docs
-- Run tests: `.venv/bin/pytest -q` (51 tests: algorithm, API, chatbot edge cases)
+- Run tests: `.venv/bin/pytest -q` (53 tests: algorithm, API, chatbot edge cases, parallel requests)
 - Optional local LLM for the chatbot: `USE_OLLAMA=1 OLLAMA_MODEL=qwen2.5:3b .venv/bin/uvicorn app.main:app`
 
 Demo data is made up and placed around the current time, so the floor always looks live. **Reset demo** (top right) recreates it.
@@ -77,7 +77,7 @@ Demo data is made up and placed around the current time, so the floor always loo
 | Auto-release | Late guests are held 15 min, then marked no-show and the table is freed |
 | Walk-ins + waitlist | Seated now if a table is free until its next booking; else waitlisted. Wait times are simulated in queue order. Walk-ins can't jump the queue. |
 | Alternative slots | If full, suggests the nearest free times (±2 h) |
-| AI insight cards | Late guests, high-risk bookings with action, overstays, tables ready for the waitlist |
+| AI insight cards | Late guests, high-risk bookings with action, overstays (one-click Check out / +15 min), tables ready for the waitlist |
 | AI Concierge chatbot | Book, check wait, cancel (phone must match). Rules by default; optional local LLM fills gaps but never books by itself. |
 
 ## 8. How AI Tools Were Used
@@ -102,5 +102,5 @@ See [PROMPTS.md](PROMPTS.md) for the full prompt log.
 4. Seating timeline (Gantt view) and reports (peak hours, utilisation, no-show trends).
 5. Full React + Tailwind redesign, multi-branch support, PostgreSQL, WebSockets.
 6. Claude-powered concierge when an API key is available.
-7. **Overstays:** seated guests are never auto-finished (to avoid double-seating). Add [Check out] / [+15 min] buttons on the "staying longer" insight, a "Still dining?" prompt for waiters, auto-close after 2 h overdue or at closing, and train the duration model on real stay times.
+7. **Overstays:** seated guests are never auto-finished (to avoid double-seating). ✅ Done: [Check out] / [+15 min] buttons on the "staying longer" insight. Next: a "Still dining?" prompt for waiters, auto-close after 2 h overdue or at closing, and training the duration model on real stay times.
 8. **Known small issues from testing:** the availability API answers for past times (the UI blocks them); the same phone can book the same slot twice; a last seating at 10:45 PM may run past closing.
