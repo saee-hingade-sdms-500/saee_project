@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartSeat · Host</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600&display=swap">
+<link rel="stylesheet" href="/static/style.css?v=6">
+</head>
+<body>
+<header>
+  <h1>🍽️ SmartSeat</h1><span>Host floor view</span>
+  <a href="/book" target="_blank">Guest booking page ↗</a>
+  <a href="/docs" target="_blank">API ↗</a>
+  <span class="clock" id="clock"></span>
+  <button class="small" onclick="resetDemo()">Reset demo</button>
+</header>
+
+<section class="stats" id="stats"></section>
+<section class="insights" id="insights"></section>
+
+<main>
+  <div class="card">
+    <div class="floorhead">
+      <h2>Live floor plan <span class="muted">(click a table)</span></h2>
+      <button class="primary small" id="simBtn" onclick="simulate()">▶ Simulate a guest journey</button>
+    </div>
+    <div id="simBanner" class="simbanner" hidden></div>
+    <div class="floor" id="floor">
+      <span class="zone-label" style="left:8px;top:2px">Window</span>
+      <span class="zone-label" style="left:8px;top:27%">Main hall</span>
+      <span class="zone-label" style="left:40%;top:51%">Bar</span>
+      <span class="zone-label" style="left:8px;top:76%">Outdoor</span>
+      <span class="zone-label" style="left:59%;top:76%">Private room</span>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--free)"></i>Free</span>
+      <span><i style="background:var(--soon)"></i>Booked within 1 h</span>
+      <span><i style="background:var(--late)"></i>Guest late (held 15 min)</span>
+      <span><i style="background:var(--seated)"></i>Seated</span>
+      <span><i style="background:var(--cleaning)"></i>Cleaning</span>
+    </div>
+    <div id="tableInfo"></div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button data-tab="walkin" class="on">Walk-in</button>
+      <button data-tab="waitlist">Waitlist</button>
+      <button data-tab="bookings">Bookings</button>
+      <button data-tab="new">New booking</button>
+    </div>
+
+    <div id="tab-walkin">
+      <form id="walkinForm">
+        <input name="name" placeholder="Guest name" required>
+        <div class="row">
+          <input name="phone" placeholder="Phone" required>
+          <input name="people" type="number" min="1" max="20" value="2" required>
+        </div>
+        <button class="primary">Seat now or add to waitlist</button>
+      </form>
+      <div id="walkinMsg"></div>
+      <p class="muted">The system seats them right away if a table is free until its next booking. If not, they join the waitlist with a calculated wait time.</p>
+    </div>
+
+    <div id="tab-waitlist" hidden><div class="list" id="waitlist"></div></div>
+    <div id="tab-bookings" hidden>
+      <div class="row" style="margin-bottom:8px">
+        <button type="button" class="small" onclick="shiftDay(-1)">◀</button>
+        <button type="button" id="bookDayBtn" style="flex:1">📅 <span id="bookDayLabel"></span></button>
+        <input type="date" id="bookDay" aria-label="Pick a day" style="position:absolute;opacity:0;pointer-events:none;width:1px">
+        <button type="button" class="small" onclick="shiftDay(1)">▶</button>
+      </div>
+      <div class="list" id="bookings"></div>
+    </div>
+
+    <div id="tab-new" hidden>
+      <form id="bookForm">
+        <input name="name" placeholder="Guest name" required>
+        <div class="row">
+          <input name="phone" placeholder="Phone" required>
+          <input name="people" type="number" min="1" max="20" value="2" required>
+        </div>
+        <input name="start" type="datetime-local" required>
+        <select name="preference">
+          <option value="">No seating preference</option>
+          <option value="window">Window</option><option value="main">Main hall</option>
+          <option value="patio">Outdoor</option><option value="bar">Bar</option><option value="private">Private room</option>
+        </select>
+        <button class="primary">Find best table and book</button>
+      </form>
+      <div id="bookMsg"></div>
+    </div>
+  </div>
+</main>
+<div id="toast"></div>
+<script src="/static/app.js?v=6"></script>
+</body>
+</html>

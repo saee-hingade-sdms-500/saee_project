@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartSeat · Reserve a table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap">
+<link rel="stylesheet" href="/static/style.css?v=6">
+<link rel="stylesheet" href="/static/book.css?v=7">
+</head>
+<body class="bookpage">
+<div class="bk-wrap">
+  <!-- Left: branding -->
+  <aside class="bk-hero">
+    <div class="bk-hero-inner">
+      <div class="bk-logo">🍽️ SmartSeat</div>
+      <h1>A table that's<br><em>just right</em> for you.</h1>
+      <p>Our smart seating picks the best table for your group, so there are no cramped corners and no long waits.</p>
+      <ul class="bk-points">
+        <li><span>✦</span> Best-fit table chosen automatically</li>
+        <li><span>✦</span> Real-time availability</li>
+        <li><span>✦</span> Your table is held for 15 minutes</li>
+      </ul>
+      <div class="bk-live" id="live">Checking live availability…</div>
+    </div>
+  </aside>
+
+  <!-- Right: booking card -->
+  <main class="bk-main">
+    <section class="bk-card" id="formCard">
+      <h2>Reserve your table</h2>
+      <p class="muted">Takes less than a minute.</p>
+
+      <div class="bk-step">
+        <label class="bk-label">Guests</label>
+        <div class="stepper">
+          <button type="button" id="minus" aria-label="Fewer guests">−</button>
+          <output id="people">2</output>
+          <button type="button" id="plus" aria-label="More guests">+</button>
+          <span class="muted" id="peopleHint">people</span>
+        </div>
+      </div>
+
+      <div class="bk-step">
+        <label class="bk-label" for="day">Date</label>
+        <div class="daypick">
+          <button type="button" id="dayBtn" class="daybtn"></button>
+          <input type="date" id="day" aria-label="Date">
+        </div>
+        <div class="quickdays" id="quickdays"></div>
+      </div>
+
+      <div class="bk-step">
+        <label class="bk-label" for="time">Time</label>
+        <input type="time" id="time" class="timefield" min="11:00" max="22:45" step="900" required>
+        <div class="muted" id="timeNote" style="margin-top:6px;font-size:12px">We take bookings from 11:00 AM to 10:45 PM.</div>
+      </div>
+
+      <div class="bk-step">
+        <label class="bk-label">Seating preference</label>
+        <div class="prefs" id="prefs"></div>
+      </div>
+
+      <button type="button" class="primary bk-cta" id="checkBtn">Check availability</button>
+      <div id="result"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Floating AI concierge -->
+<button class="cc-fab" id="ccFab" aria-label="Open AI concierge">✨ <span>AI Concierge</span></button>
+<section class="cc-panel" id="ccPanel" hidden aria-label="AI concierge chat">
+  <header><b>✨ AI Concierge</b><button type="button" id="ccClose" aria-label="Close">✕</button></header>
+  <div id="chatlog" class="chatlog"></div>
+  <div id="quick" class="acts"></div>
+  <form id="chatf" class="row">
+    <input id="chatin" placeholder='e.g. "table for 4 tomorrow 8pm, window"' autocomplete="off" required>
+    <button class="primary">Send</button>
+  </form>
+</section>
+
+<div id="toast"></div>
+<script src="/static/app.js?v=6"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const state = { people: 2, day: isoDay(new Date()), time: null, pref: "" };
+  const PREFS = [["", "Any", "✨"], ["window", "Window", "🪟"], ["main", "Main hall", "🍽️"],
+                 ["patio", "Outdoor", "🌿"], ["bar", "Bar", "🍸"], ["private", "Private room", "🚪"]];
+  const ZONE_NAME = Object.fromEntries(PREFS.map(([v, n]) => [v, n]));
+  let zones = {};   // table name -> zone (from the live floor)
+
+  // ---------- live info on the left panel ----------
+  async function live() {
+    try {
+      const f = await api("/api/floor");
+      zones = Object.fromEntries(f.tables.map((t) => [t.name, t.zone]));
+      const free = f.tables.filter((t) => t.status === "free").length;
+      $("live").innerHTML = `<b>${free}</b> of ${f.tables.length} tables free right now · updated ${hm(f.now)}`;
+    } catch { $("live").textContent = ""; }
+  }
+
+  // ---------- guests stepper ----------
+  const setPeople = (n) => {
+    state.people = Math.max(1, Math.min(20, n));
+    $("people").textContent = state.people;
+    $("peopleHint").textContent = state.people === 1 ? "person" : "people";
+    $("minus").disabled = state.people === 1; $("plus").disabled = state.people === 20;
+    $("result").innerHTML = "";
+    loadSlots();
+  };
+  $("minus").onclick = () => setPeople(state.people - 1);
+  $("plus").onclick = () => setPeople(state.people + 1);
+
+  // ---------- date ----------
+  const dayInput = $("day");
+  dayInput.min = isoDay(new Date());
+  const setDay = (d, keepTime) => {
+    state.day = d; dayInput.value = d;
+    $("dayBtn").textContent = "📅 " + fmtDay(d);
+    document.querySelectorAll(".quickdays button").forEach((b) => b.classList.toggle("on", b.dataset.d === d));
+    $("result").innerHTML = "";
+    loadSlots();
+  };
+  $("dayBtn").onclick = () => { try { dayInput.showPicker(); } catch { dayInput.focus(); } };
+  dayInput.onchange = () => dayInput.value && setDay(dayInput.value);
+  $("quickdays").innerHTML = [0, 1, 2, 3].map((i) => {
+    const d = new Date(); d.setDate(d.getDate() + i);
+    const label = i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric" });
+    return `<button type="button" data-d="${isoDay(d)}">${label}</button>`;
+  }).join("");
+  $("quickdays").querySelectorAll("button").forEach((b) => (b.onclick = () => setDay(b.dataset.d)));
+
+  // ---------- time (typed by the guest) ----------
+  const timeInput = $("time");
+  function loadSlots() {}  // availability is checked when the guest presses "Check availability"
+  timeInput.oninput = () => { state.time = timeInput.value || null; $("result").innerHTML = ""; };
+  const defaultTime = () => {
+    const n = new Date(Date.now() + 60 * 60 * 1000);
+    let mins = Math.ceil((n.getHours() * 60 + n.getMinutes()) / 15) * 15;
+    mins = Math.min(Math.max(mins, 11 * 60), 22 * 60 + 45);
+    return `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`;
+  };
+
+  // ---------- seating preference ----------
+  $("prefs").innerHTML = PREFS.map(([v, n, i]) => `<button type="button" class="pref" data-v="${v}"><span>${i}</span>${n}</button>`).join("");
+  const setPref = (v) => {
+    state.pref = v;
+    document.querySelectorAll(".pref").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+    $("result").innerHTML = "";
+    loadSlots();
+  };
+  document.querySelectorAll(".pref").forEach((b) => (b.onclick = () => setPref(b.dataset.v)));
+
+  // ---------- check availability -> recommended seating option ----------
+  $("checkBtn").onclick = async () => {
+    const out = $("result");
+    state.time = timeInput.value || null;
+    if (!state.time) { out.innerHTML = `<div class="msg err">Please enter a time.</div>`; return; }
+    if (state.time < "11:00" || state.time > "22:45") { out.innerHTML = `<div class="msg err">Please choose a time between 11:00 AM and 10:45 PM.</div>`; return; }
+    if (new Date(`${state.day}T${state.time}`) < new Date(Date.now() - 5 * 60000)) { out.innerHTML = `<div class="msg err">That time has already passed. Please choose a later time.</div>`; return; }
+    const start = `${state.day}T${state.time}`;
+    out.innerHTML = `<div class="muted" style="margin-top:12px">Finding the best table…</div>`;
+    try {
+      const r = await api(`/api/availability?people=${state.people}&start=${start}${state.pref ? "&preference=" + state.pref : ""}`);
+      if (!r.available) {
+        out.innerHTML = `<div class="msg err">That time just filled up.${r.suggestions.length ? " Free nearby: " + r.suggestions.map((s) => `<button type="button" class="small" data-s="${s}">${hm(s)}</button>`).join(" ") : ""}</div>`;
+        out.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => { timeInput.value = state.time = b.dataset.s.slice(11, 16); setDay(b.dataset.s.slice(0, 10), true); }));
+        return;
+      }
+      const a = r.allocation, zone = zones[a.table_names[0]] || "";
+      out.innerHTML = `
+        <div class="option">
+          <div class="opt-top"><span class="badge-rec">★ Recommended for you</span><span class="muted">~${r.duration_minutes} min stay</span></div>
+          <div class="opt-main">
+            <div class="opt-icon">${(PREFS.find((p) => p[0] === zone) || ["", "", "🍽️"])[2]}</div>
+            <div><b>Table ${a.table_names.join(" + ")}</b> · ${ZONE_NAME[zone] || zone}<br>
+              <span class="muted">${a.seats} seats for ${state.people} ${state.people === 1 ? "guest" : "guests"} · ${fmtDay(state.day)} at ${to12(state.time)}</span></div>
+          </div>
+          <div class="opt-why">Why this table: ${a.reasons.map(esc).join(" · ")}</div>
+          <div class="opt-form">
+            <label class="bk-label" for="gname">Your name</label>
+            <input id="gname" autocomplete="name" placeholder="e.g. Priya Shah">
+            <label class="bk-label" for="gphone">Phone</label>
+            <input id="gphone" autocomplete="tel" inputmode="tel" placeholder="e.g. 9876543210">
+            <button type="button" class="primary bk-cta" id="confirmBtn">Confirm booking</button>
+          </div>
+        </div>`;
+      $("gname").focus();
+      $("confirmBtn").onclick = () => confirmBooking(start);
+    } catch (e) { out.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+  };
+
+  async function confirmBooking(start) {
+    const name = $("gname").value.trim(), phone = $("gphone").value.trim();
+    const errs = [];
+    if (!name) errs.push("your name");
+    if (!/^\+?[0-9 ]{6,15}$/.test(phone)) errs.push("a valid phone number");
+    if (errs.length) { toast("Please enter " + errs.join(" and ")); return; }
+    $("confirmBtn").disabled = true;
+    try {
+      const r = await api("/api/reservations", { method: "POST",
+        body: { name, phone, people: state.people, start, ...(state.pref ? { preference: state.pref } : {}) } });
+      $("result").innerHTML = `
+        <div class="confirm">
+          <div class="tick">✓</div>
+          <h3>You're booked, ${esc(r.name)}!</h3>
+          <p>${r.people} ${r.people === 1 ? "guest" : "guests"} · ${fmtDay(r.start.slice(0, 10))} at ${hm(r.start)}<br>
+          Table <b>${r.tables.join(" + ")}</b> · Booking <b>#${r.id}</b></p>
+          <p class="muted">We'll hold your table for 15 minutes. To cancel, ask the AI Concierge: "cancel #${r.id}, ${esc(r.phone)}".</p>
+          <button type="button" class="bk-cta" onclick="location.reload()">Make another booking</button>
+        </div>`;
+      live(); loadSlots();
+    } catch (e) {
+      $("confirmBtn").disabled = false;
+      toast("⚠️ " + e.message);
+    }
+  }
+
+  // ---------- floating AI concierge (same /api/chat backend) ----------
+  let chatState = {};
+  const log = $("chatlog"), quick = $("quick");
+  const say = (who, text) => { log.insertAdjacentHTML("beforeend", `<div class="bubble ${who}">${esc(text)}</div>`); log.scrollTop = log.scrollHeight; };
+  async function send(text) {
+    say("me", text); quick.innerHTML = "";
+    try {
+      const r = await api("/api/chat", { method: "POST", body: { message: text, state: chatState } });
+      chatState = r.state; say("bot", r.reply);
+      quick.innerHTML = r.quick_replies.map((q) => `<button type="button" class="small">${esc(q)}</button>`).join("");
+      quick.querySelectorAll("button").forEach((b) => (b.onclick = () => send(b.textContent)));
+      if (r.booking) { live(); loadSlots(); }
+    } catch (e) { say("bot", "⚠️ " + e.message); }
+  }
+  $("chatf").onsubmit = (e) => { e.preventDefault(); const i = $("chatin"); if (i.value.trim()) send(i.value.trim()); i.value = ""; };
+  const openChat = (open) => {
+    $("ccPanel").hidden = !open; $("ccFab").hidden = open;
+    if (open) { if (!log.children.length) say("bot", 'Hi! I can book a table, tell you the wait for walk-ins, or cancel a booking. Try "table for 4 tomorrow at 8pm, window".'); $("chatin").focus(); }
+  };
+  $("ccFab").onclick = () => openChat(true);
+  $("ccClose").onclick = () => openChat(false);
+
+  // first render: guests -> slots for today
+  document.querySelectorAll(".pref").forEach((b) => b.classList.toggle("on", b.dataset.v === ""));
+  timeInput.value = state.time = defaultTime();
+  setDay(state.day); setPeople(2); live();
+  setInterval(live, 15000);
+})();
+</script>
+</body>
+</html>

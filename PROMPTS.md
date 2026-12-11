@@ -15,36 +15,90 @@ All prompts used during the Stark Vibe-a-thon (11 Dec 2026), in order.
 ---
 
 ## Prompt 1
-- **Time:**
-- **Tool:**
-- **Phase:**
+- **Time:** 16:29
+- **Tool:** Claude Code (Opus)
+- **Phase:** Understanding
 - **Prompt:**
 ```
+Design a solution to improve restaurant table reservations and seating management... this is the problem statement so we first let us discuss the approach about it.. in plain lang
 ```
-- **Result / what I changed:**
+- **Result / what I changed:** Claude broke the problem down (users, pain points) and proposed an MVP: a booking page for guests plus a live floor view for staff, with automatic table assignment, walk-ins/waitlist and no-show handling. I reviewed the approach before any code.
 
 ---
 
 ## Prompt 2
-- **Time:**
-- **Tool:**
-- **Phase:**
-- **Prompt:**
+- **Time:** 16:32
+- **Tool:** Claude Code (Opus)
+- **Phase:** Understanding + Planning
+- **Prompt:** (structured 10-phase product research prompt, shortened here; asked for a short, plain-language discussion)
 ```
+Design a solution to improve restaurant table reservations and seating management.
+Act as a Senior Product Architect, Restaurant Technology Consultant, AI/ML Engineer and
+Startup Innovation Strategist. Do NOT jump into coding or a basic booking app.
+Phase 1: problems for owners, front desk, customers, waiters, kitchen (root cause, impact, tech fix).
+Phase 2: 15-20 innovative ideas. Phase 3: AI features - is ML really needed or are rules enough?
+Phase 4: compare Solution A (basic), B (AI-powered), C (advanced optimization).
+Phase 5: full workflow (booking -> check-in -> waitlist -> checkout -> cleaning -> no-shows -> dashboard).
+Phase 6: intelligent table allocation algorithm with pseudocode + example with 8-10 tables.
+Phase 7: tech stack, schema, APIs. Phase 8: UI for customer, manager, receptionist, waiter.
+Phase 9: MVP roadmap. Phase 10: top 5 problems, top 5 features, USP, risks, future.
+Software-first, no expensive hardware, separate MVP from advanced features.
+... go with these and let's discuss in short and plain language.
 ```
-- **Result / what I changed:**
+- **Result / what I changed:** Claude gave a short version of all 10 phases. Key decision: use simple rules and scoring where they are enough (table allocation, duration estimate, no-show risk) instead of forcing ML. Picked "Solution B-lite" as the MVP.
 
 ---
 
 ## Prompt 3
-- **Time:**
-- **Tool:**
-- **Phase:**
+- **Time:** 16:37
+- **Tool:** Claude Code (Opus)
+- **Phase:** Building + Testing
 - **Prompt:**
 ```
+start (build the MVP: Python FastAPI + SQLite, allocation algorithm, rule-based predictions,
+live floor map, walk-ins/waitlist, no-show auto-release; ask me before every decision)
 ```
-- **Result / what I changed:**
+- **Result / what I changed:** Backend, host floor page, guest page and 27 tests. 2 tests failed at first; the app was right and the test expectations were wrong, so the tests were fixed.
+
+---
+
+## Prompt 4
+- **Time:** 16:44
+- **Tool:** Claude Code (Opus)
+- **Phase:** Planning (AI feature)
+- **Prompt:**
+```
+can we add a chatbot? / where can i get claude api key? / is there any free tier? /
+what is another option other than claude key? / check whether i have ollama downloaded?
+```
+- **Result / what I changed:** Compared 3 options (Claude API, local Ollama, rule-based). Claude Console had $0 credits. Ollama with qwen2.5:3b was accurate but took 19-43 s per reply on my laptop, too slow for a live demo. **Decision:** rule-based chatbot by default (instant, offline), Ollama as an optional switch (`USE_OLLAMA=1`) that falls back to rules on any failure. The AI only reads the message; booking still goes through our allocation algorithm.
+
+---
+
+## Prompt 5
+- **Time:** 16:48
+- **Tool:** Claude Code (Opus)
+- **Phase:** Building + Testing
+- **Prompt:**
+```
+1 (go with rules by default + Ollama as an optional switch)
+```
+- **Result / what I changed:** Built the chatbot (book, wait time, cancel, help) and 22 chatbot tests. The tests caught 2 real bugs (a too-long phone number was silently cut down; the booking number was glued onto the phone in "cancel #12 9000000000"). Both fixed. 49/49 tests pass.
 
 ---
 
 <!-- Copy the block above for each new prompt -->
+
+## Prompt 6
+- **Time:** 17:06
+- **Tool:** Claude Code (Opus)
+- **Phase:** Polish (UI/UX)
+- **Prompt:** (shortened)
+```
+Act as a world-class SaaS UI/UX designer and senior frontend developer. Design a premium UI for an
+AI-powered Restaurant Reservation and Seating Optimization Platform. Forest green, warm ivory, charcoal
+and muted gold palette; floor plan as the highlight; AI recommendations in contextual cards; 8 screens;
+React + Tailwind + Lucide + charts. ... let us discuss this according to our project, don't make
+changes until we decide.
+```
+- **Result / what I changed:** Discussed first. With ~20 min left, a full React rewrite with 8 screens would risk a broken demo. **Decision (option A):** keep the working app and apply the design direction: new colour tokens (forest green / ivory / charcoal / gold), Playfair Display + Inter fonts, softer cards and shadows, hover micro-interactions, a pulsing "late" table, plus a new **AI insight cards** row (late guest auto-release time, high no-show risk with reasons and action, table ready for waitlist). The full React redesign goes into "Next steps".

@@ -1,0 +1,88 @@
+/* Guest booking page (uses the tokens from style.css) */
+.bookpage { background: var(--bg); }
+.bk-wrap { display: grid; grid-template-columns: 1fr 1.1fr; min-height: 100vh; }
+.bk-hero {
+  position: relative; color: #fff; padding: 56px 48px; display: flex; align-items: center;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(184,150,75,.35), transparent 45%),
+    radial-gradient(circle at 80% 85%, rgba(184,150,75,.25), transparent 40%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, transparent 2px 14px),
+    linear-gradient(160deg, #1f4d3a 0%, #163829 60%, #10291e 100%);
+}
+.bk-hero-inner { max-width: 440px; margin: 0 auto; animation: fadein .6s; }
+.bk-logo { font: 600 22px 'Playfair Display', Georgia, serif; letter-spacing: .02em; margin-bottom: 40px; color: var(--gold-soft); }
+.bk-hero h1 { font: 500 44px/1.15 'Playfair Display', Georgia, serif; margin: 0 0 16px; }
+.bk-hero h1 em { color: var(--gold); font-style: italic; }
+.bk-hero p { opacity: .85; font-size: 16px; line-height: 1.6; }
+.bk-points { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 10px; }
+.bk-points span { color: var(--gold); margin-right: 8px; }
+.bk-live { margin-top: 28px; display: inline-block; padding: 8px 14px; border-radius: 99px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); font-size: 13px; }
+.bk-live b { color: var(--gold); }
+
+.bk-main { padding: 40px 24px; display: flex; justify-content: center; align-items: flex-start; }
+.bk-card { width: 100%; max-width: 560px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 32px; box-shadow: 0 10px 40px rgba(35,39,42,.08); animation: fadein .5s; }
+.bk-card h2 { font: 600 28px 'Playfair Display', Georgia, serif; margin: 0; color: var(--forest); }
+.bk-card > .muted { margin: 4px 0 20px; }
+.bk-step { margin-bottom: 20px; }
+.bk-label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 8px; color: var(--ink); letter-spacing: .01em; }
+.bk-cta { width: 100%; padding: 13px; font-size: 15px; font-weight: 600; border-radius: 12px; }
+
+.stepper { display: flex; align-items: center; gap: 12px; }
+.stepper button { width: 42px; height: 42px; border-radius: 50%; font-size: 20px; padding: 0; border: 1px solid var(--line); }
+.stepper button:disabled { opacity: .4; cursor: not-allowed; }
+.stepper output { font: 600 26px 'Playfair Display', Georgia, serif; min-width: 34px; text-align: center; color: var(--forest); }
+
+.daypick { position: relative; }
+.daybtn { width: 100%; text-align: left; padding: 11px 14px; font-weight: 500; }
+.daypick input[type=date] { position: absolute; left: 0; bottom: 0; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.quickdays { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.quickdays button, .slot, .pref { border-radius: 99px; padding: 7px 14px; font-size: 13px; }
+.quickdays button.on, .slot.on, .pref.on { background: var(--forest); color: #fff; border-color: var(--forest); }
+
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; max-height: 190px; overflow: auto; padding: 2px; }
+.slot { transition: all .15s; }
+.slot:hover:not(:disabled) { border-color: var(--gold); transform: translateY(-1px); }
+.slot:disabled { opacity: .35; text-decoration: line-through; cursor: not-allowed; background: #f2eee6; }
+.slot.loading { opacity: .5; animation: breathe 1s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .25; } }
+
+.prefs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pref { border-radius: 14px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pref span { font-size: 20px; }
+
+.option { margin-top: 18px; border: 1.5px solid var(--gold); border-radius: 18px; padding: 18px; background: linear-gradient(180deg, #fffaf0, var(--card)); animation: fadein .4s; }
+.opt-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.badge-rec { background: var(--gold); color: #fff; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; }
+.opt-main { display: flex; gap: 14px; align-items: center; }
+.opt-icon { width: 52px; height: 52px; border-radius: 14px; background: var(--gold-soft); display: grid; place-items: center; font-size: 26px; }
+.opt-why { margin: 12px 0; font-size: 13px; color: var(--muted); }
+.opt-form { display: grid; gap: 6px; }
+.opt-form .bk-cta { margin-top: 8px; }
+
+.confirm { margin-top: 18px; text-align: center; padding: 26px 18px; border-radius: 18px; background: #eef6f1; border: 1px solid #cfe5d8; animation: fadein .4s; }
+.confirm .tick { width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%; background: var(--forest); color: #fff; display: grid; place-items: center; font-size: 28px; animation: pop .5s; }
+.confirm h3 { font: 600 22px 'Playfair Display', Georgia, serif; margin: 0 0 8px; color: var(--forest); }
+
+/* Floating AI concierge */
+.cc-fab { position: fixed; right: 22px; bottom: 22px; z-index: 20; background: var(--forest); color: #fff; border: 0; border-radius: 99px; padding: 14px 20px; font-weight: 600; box-shadow: 0 10px 30px rgba(31,77,58,.4); animation: fadein .5s; }
+.cc-fab:hover { background: var(--forest-2); transform: translateY(-2px); }
+.cc-panel { position: fixed; right: 22px; bottom: 22px; z-index: 21; width: 370px; max-width: calc(100vw - 32px); background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 20px 60px rgba(35,39,42,.25); padding: 0 14px 14px; animation: fadein .25s; }
+.cc-panel header { display: flex; justify-content: space-between; align-items: center; margin: 0 -14px 12px; padding: 12px 16px; background: var(--forest); color: #fff; border-radius: 20px 20px 0 0; }
+.cc-panel header button { background: transparent; color: #fff; border: 0; font-size: 16px; padding: 2px 6px; }
+.cc-panel .chatlog { max-height: 340px; min-height: 160px; }
+.cc-panel .acts { margin-bottom: 8px; }
+.cc-panel form { display: flex; gap: 8px; }
+.cc-panel form input { flex: 1; }
+
+@media (max-width: 900px) {
+  .bk-wrap { grid-template-columns: 1fr; }
+  .bk-hero { padding: 32px 20px; }
+  .bk-logo { margin-bottom: 16px; }
+  .bk-hero h1 { font-size: 30px; }
+  .bk-points { display: none; }
+  .bk-main { padding: 16px; }
+  .bk-card { padding: 22px 18px; }
+  .prefs { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) { .cc-fab span { display: none; } }
+.timefield { padding: 11px 14px; font-size: 15px; }
