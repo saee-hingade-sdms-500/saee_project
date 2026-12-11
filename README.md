@@ -1,4 +1,4 @@
-# SmartSeat: smart restaurant reservations and seating
+# StarkServe: smart restaurant reservations and seating
 
 **Stark Vibe-a-thon 2026**
 

@@ -17,7 +17,7 @@ CLEANING_TIME = timedelta(minutes=10)
 OPEN_HOUR, LAST_BOOKING_HOUR = 11, 23
 STATIC = Path(__file__).parent.parent / "static"
 
-app = FastAPI(title="SmartSeat", description="Smart restaurant reservations and seating")
+app = FastAPI(title="StarkServe", description="Smart restaurant reservations and seating")
 conn = db.connect()
 
 
