@@ -143,3 +143,16 @@ def test_parallel_requests_do_not_crash(c):
     with ThreadPoolExecutor(10) as ex:
         codes = list(ex.map(lambda p: c.get(p).status_code, paths))
     assert set(codes) == {200}
+
+
+def test_extend_overstay(c, monkeypatch):
+    asha = {r["name"]: r for r in c.get("/api/reservations").json()}["Asha"]  # seated, due to leave soon
+    monkeypatch.setattr(main, "now", lambda: NOW + timedelta(hours=1))      # now overdue
+    ins = [i for i in c.get("/api/insights").json() if i["kind"] == "overstay" and i["rid"] == asha["id"]]
+    assert ins
+    r = c.post(f"/api/reservations/{asha['id']}/extend?minutes=15")
+    assert r.status_code == 200 and r.json()["end"] == iso(NOW + timedelta(hours=1, minutes=15))
+    assert not [i for i in c.get("/api/insights").json() if i.get("rid") == asha["id"]]  # warning cleared
+    assert c.post(f"/api/reservations/{asha['id']}/extend?minutes=500").status_code == 422
+    vik = {r["name"]: r for r in c.get("/api/reservations").json()}["Vikram"]
+    assert c.post(f"/api/reservations/{vik['id']}/extend").status_code == 409  # not seated

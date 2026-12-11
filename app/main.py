@@ -244,6 +244,21 @@ def checkout(rid: int):
     return get_reservation(rid)
 
 
+@app.post("/api/reservations/{rid}/extend")
+def extend(rid: int, minutes: int = 15):
+    """Guests are staying longer: push their expected end time (keeps wait times honest)."""
+    if not 5 <= minutes <= 120:
+        raise HTTPException(422, "minutes must be 5-120")
+    with db.lock:
+        r = get_reservation(rid)
+        if r["status"] != "seated":
+            raise HTTPException(409, "Only seated guests can be extended")
+        new_end = max(P(r["end"]), now()) + timedelta(minutes=minutes)
+        conn.execute("UPDATE reservations SET end=? WHERE id=?", (db.iso(new_end), rid))
+        conn.commit()
+    return get_reservation(rid)
+
+
 @app.post("/api/reservations/{rid}/cancel")
 def cancel(rid: int):
     with db.lock:
@@ -492,7 +507,7 @@ def insights():
             out.append({"kind": "risk", "title": f"High no-show risk: {r['name']} ({r['people']}p, {t12(start)})",
                         "text": f"Why: {r['risk_reasons']}. Call to confirm now; if no answer, offer the table to the waitlist."})
         elif r["status"] == "seated" and P(r["end"]) < t_now:
-            out.append({"kind": "overstay", "title": f"{r['name']} is staying longer than expected",
+            out.append({"kind": "overstay", "rid": r["id"], "title": f"{r['name']} is staying longer than expected",
                         "text": f"Expected to leave at {t12(P(r['end']))}. Check the next booking on {'+'.join(names_for(r['table_ids']))}."})
     for g in get_waitlist():
         if g["ready_now"]:

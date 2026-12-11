@@ -211,7 +211,9 @@ if (document.getElementById("floor")) {
   async function loadInsights() {
     const list = await api("/api/insights");
     document.getElementById("insights").innerHTML = list.map((i) =>
-      `<div class="insight ${i.kind}"><div class="tag">✨ AI insight</div><b>${esc(i.title)}</b><span>${esc(i.text)}</span></div>`).join("");
+      `<div class="insight ${i.kind}"><div class="tag">✨ AI insight</div><b>${esc(i.title)}</b><span>${esc(i.text)}</span>
+        ${i.kind === "overstay" ? `<div class="acts"><button class="small primary" onclick="act('/api/reservations/${i.rid}/checkout','Checked out, table set to cleaning')">Check out</button>
+        <button class="small" onclick="act('/api/reservations/${i.rid}/extend?minutes=15','Extended by 15 min')">+15 min</button></div>` : ""}</div>`).join("");
   }
 
   window.refresh = () => Promise.all([loadFloor(), loadStats(), loadWaitlist(), loadBookings(), loadInsights()]).catch((e) => toast(e.message));
