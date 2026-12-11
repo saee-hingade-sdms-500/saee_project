@@ -165,8 +165,6 @@ if (document.getElementById("floor")) {
     const tiles = [
       [s.occupancy + "%", "Seats in use now"], [s.guests_now, "Guests seated"],
       [s.upcoming, "Upcoming bookings"], [s.waitlist, "Waiting"],
-      [s.seat_fit + "%", "Seat fit (people ÷ seats)"], [s.no_shows, `No-shows (${s.no_show_rate}%)`],
-      [s.high_risk.length, "High no-show risk"],
     ];
     document.getElementById("stats").innerHTML = tiles.map(([b, l]) => `<div class="stat"><b>${b}</b><span>${l}</span></div>`).join("");
   }
