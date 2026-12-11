@@ -53,7 +53,8 @@ function upgradeDateTime(inp) {
     set value(v) {
       dayPick.value = v;
       const today = isoDay(new Date()), tmr = isoDay(new Date(Date.now() + 864e5));
-      dayBtn.textContent = "📅 " + fmtDay(v) + (v === today ? " (today)" : v === tmr ? " (tomorrow)" : "");
+      const short = new Date(v + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      dayBtn.textContent = "📅 " + (v === today ? "Today, " + short : v === tmr ? "Tomorrow, " + short : fmtDay(v));
     },
     options: [], add() {},
   };

@@ -44,10 +44,38 @@ TABLES = [
 ]
 
 
-def connect() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-    return conn
+class ThreadConn:
+    """One SQLite connection per thread. FastAPI serves requests on several threads at
+    once; sharing one connection let parallel requests read each other's results."""
+
+    def __init__(self, path: str):
+        self.path = path
+        self.local = threading.local()
+
+    def _get(self) -> sqlite3.Connection:
+        c = getattr(self.local, "conn", None)
+        if c is None:
+            c = sqlite3.connect(self.path, timeout=10)
+            c.row_factory = sqlite3.Row
+            c.execute("PRAGMA journal_mode=WAL")  # readers don't block the writer
+            self.local.conn = c
+        return c
+
+    def execute(self, *a):
+        return self._get().execute(*a)
+
+    def executemany(self, *a):
+        return self._get().executemany(*a)
+
+    def executescript(self, *a):
+        return self._get().executescript(*a)
+
+    def commit(self):
+        return self._get().commit()
+
+
+def connect() -> ThreadConn:
+    return ThreadConn(DB_PATH)
 
 
 def iso(dt: datetime) -> str:

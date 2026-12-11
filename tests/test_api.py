@@ -134,3 +134,12 @@ def test_bookings_by_day(c):
 
 def test_tests_do_not_touch_demo_db():
     assert "test.db" in main.db.DB_PATH
+
+
+def test_parallel_requests_do_not_crash(c):
+    """Regression: the host page fires several requests at once; a shared DB connection crashed."""
+    from concurrent.futures import ThreadPoolExecutor
+    paths = ["/api/floor", "/api/stats", "/api/waitlist", "/api/reservations", "/api/insights"] * 8
+    with ThreadPoolExecutor(10) as ex:
+        codes = list(ex.map(lambda p: c.get(p).status_code, paths))
+    assert set(codes) == {200}

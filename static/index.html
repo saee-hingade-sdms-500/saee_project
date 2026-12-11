@@ -5,7 +5,7 @@
 <title>SmartSeat · Host</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600&display=swap">
-<link rel="stylesheet" href="/static/style.css?v=6">
+<link rel="stylesheet" href="/static/style.css?v=7">
 </head>
 <body>
 <header>
@@ -53,10 +53,10 @@
 
     <div id="tab-walkin">
       <form id="walkinForm">
-        <input name="name" placeholder="Guest name" required>
+        <label class="flabel">Guest name<input name="name" placeholder="e.g. Priya Shah" required></label>
         <div class="row">
-          <input name="phone" placeholder="Phone" required>
-          <input name="people" type="number" min="1" max="20" value="2" required>
+          <label class="flabel" style="flex:2">Phone<input name="phone" placeholder="e.g. 9876543210" required></label>
+          <label class="flabel" style="flex:1">People<input name="people" type="number" min="1" max="20" value="2" required></label>
         </div>
         <button class="primary">Seat now or add to waitlist</button>
       </form>
@@ -77,12 +77,14 @@
 
     <div id="tab-new" hidden>
       <form id="bookForm">
-        <input name="name" placeholder="Guest name" required>
+        <label class="flabel">Guest name<input name="name" placeholder="e.g. Priya Shah" required></label>
         <div class="row">
-          <input name="phone" placeholder="Phone" required>
-          <input name="people" type="number" min="1" max="20" value="2" required>
+          <label class="flabel" style="flex:2">Phone<input name="phone" placeholder="e.g. 9876543210" required></label>
+          <label class="flabel" style="flex:1">People<input name="people" type="number" min="1" max="20" value="2" required></label>
         </div>
+        <span class="flabel">Date and time</span>
         <input name="start" type="datetime-local" required>
+        <span class="flabel">Seating preference</span>
         <select name="preference">
           <option value="">No seating preference</option>
           <option value="window">Window</option><option value="main">Main hall</option>
@@ -95,6 +97,6 @@
   </div>
 </main>
 <div id="toast"></div>
-<script src="/static/app.js?v=6"></script>
+<script src="/static/app.js?v=7"></script>
 </body>
 </html>

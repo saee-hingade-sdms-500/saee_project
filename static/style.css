@@ -102,3 +102,9 @@ input:focus, select:focus { outline: 2px solid var(--gold); outline-offset: 1px;
 @keyframes pop { 0% { transform: scale(.92); } 60% { transform: scale(1.06); } 100% { transform: none; } }
 @keyframes fadein { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .tbl, .guests .g, .simbanner { animation: none !important; } }
+
+/* labelled form fields (host forms) */
+.flabel { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .01em; }
+.flabel input { font-weight: 400; color: var(--ink); }
+.dtrow { display: grid !important; grid-template-columns: 1.5fr 1fr; gap: 8px; }
+.dtrow > button { overflow: hidden; text-overflow: ellipsis; }
